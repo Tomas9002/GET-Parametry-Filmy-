@@ -13,6 +13,7 @@ def home():
 def get_filmy():
     hledat = request.args.get("hledat", "")
     zanr = request.args.get("zanr", "")
+    razeni = request.args.get("razeni", "")
 
     filtr_filmy = []
     for film in filmy.values():
@@ -24,7 +25,23 @@ def get_filmy():
         if film['zanr'] not in zanry:
             zanry.append(film['zanr'])
 
-    return render_template('filmy.html', filmy=filtr_filmy, zanry=zanry, hledat=hledat, vybrany_zanr=zanr)
+    if razeni == "rok_asc":
+        filtr_filmy.sort(key=lambda x: x['rok'])
+    elif razeni == "rok_desc":
+        filtr_filmy.sort(key=lambda x: x['rok'], reverse=True)
+    elif razeni == "hodnoceni_asc":
+        filtr_filmy.sort(key=lambda x: x['hodnoceni'])
+    elif razeni == "hodnoceni_desc":
+        filtr_filmy.sort(key=lambda x: x['hodnoceni'], reverse=True)
+
+    return render_template(
+        'filmy.html',
+        filmy=filtr_filmy,
+        zanry=zanry,
+        hledat=hledat,
+        vybrany_zanr=zanr,
+        razeni=razeni
+    )
 
 
 if __name__ == '__main__':

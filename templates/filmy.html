@@ -3,43 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Filmy</title>
+    <meta name="theme-color" content="#f3f5f2">
+    <title>Filmy | Kinoarchiv</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Filmy</h1>
+    <main class="page-shell">
+        <header class="topbar">
+            <a class="wordmark" href="{{ url_for('get_filmy') }}" aria-label="Kinoarchiv, úvodní stránka">
+                <span class="wordmark-mark" aria-hidden="true">K</span>
+                <span>KINOARCHIV</span>
+            </a>
+            <span class="topbar-note">Osobní filmový katalog</span>
+        </header>
 
-    <!-- formulář pro vyhledávání, filtrování a řazení -->
-     <form action="{{ url_for('get_filmy') }}">
-        <label for="hledat">Vyhledávání:</label>
-        <input type="text" id="hledat" name="hledat" value="{{ hledat }}">
-        <select name="zanr">
-            <option value="">Všechny žánry</option>
-            {% for zanr in zanry %}
-                <option value="{{ zanr }}" {% if vybrany_zanr == zanr %}selected{% endif %}>{{ zanr }}</option>
-            {% endfor %}
-        </select>
-        <button type="submit">Hledat</button>
-        <a href="{{ url_for('get_filmy') }}">Reset</a>
-    </form>
-    <table>
-        <thead>
-            <tr>
-                <th>název</th>
-                <th>Žánr</th>
-                <th>Rok</th>
-                <th>Hodnocení</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for film in filmy %}
-            <tr>
-                <td>{{ film.nazev }}</td>
-                <td>{{ film.zanr }}</td>
-                <td>{{ film.rok }}</td>
-                <td>{{ film.hodnoceni }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <section class="catalog" aria-labelledby="page-title">
+            <div class="catalog-heading">
+                <div>
+                    <p class="eyebrow">Katalog <span aria-hidden="true">/</span> Přehled</p>
+                    <h1 id="page-title">Filmy<span class="title-period">.</span></h1>
+                </div>
+                <p class="result-count"><strong>{{ filmy|length }}</strong><span>titulů<br>v přehledu</span></p>
+            </div>
+
+            <form class="filter-bar" action="{{ url_for('get_filmy') }}" method="get">
+                <div class="field field-search">
+                    <label for="hledat">Název filmu</label>
+                    <input type="search" id="hledat" name="hledat" value="{{ hledat }}" placeholder="Např. Interstellar" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="zanr">Žánr</label>
+                    <select name="zanr" id="zanr">
+                        <option value="">Všechny žánry</option>
+                        {% for zanr in zanry %}
+                            <option value="{{ zanr }}" {% if vybrany_zanr == zanr %}selected{% endif %}>{{ zanr }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="razeni">Seřadit podle</label>
+                    <select name="razeni" id="razeni">
+                        <option value="">Výchozí pořadí</option>
+                        <option value="rok_asc" {% if razeni == 'rok_asc' %}selected{% endif %}>Rok: nejstarší</option>
+                        <option value="rok_desc" {% if razeni == 'rok_desc' %}selected{% endif %}>Rok: nejnovější</option>
+                        <option value="hodnoceni_asc" {% if razeni == 'hodnoceni_asc' %}selected{% endif %}>Hodnocení: nejnižší</option>
+                        <option value="hodnoceni_desc" {% if razeni == 'hodnoceni_desc' %}selected{% endif %}>Hodnocení: nejvyšší</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button class="submit-button" type="submit"><span aria-hidden="true">↗</span> Zobrazit</button>
+                    <a class="reset-link" href="{{ url_for('get_filmy') }}">Vymazat filtry</a>
+                </div>
+            </form>
+
+            <div class="table-heading">
+                <h2>Váš výběr</h2>
+                <span class="table-caption">Název <i></i> Rok <i></i> Hodnocení</span>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Název filmu</th>
+                            <th scope="col">Žánr</th>
+                            <th scope="col">Rok</th>
+                            <th scope="col">Hodnocení</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for film in filmy %}
+                        <tr>
+                            <td class="movie-title">{{ film.nazev }}</td>
+                            <td><span class="genre-label">{{ film.zanr }}</span></td>
+                            <td class="movie-year">{{ film.rok }}</td>
+                            <td class="rating"><span aria-hidden="true">★</span> {{ film.hodnoceni }}<small> / 10</small></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td class="empty-state" colspan="4">
+                                <span class="empty-mark" aria-hidden="true">—</span>
+                                <strong>Žádné filmy nenalezeny</strong>
+                                <span>Zkuste změnit hledaný název nebo upravit filtry.</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <footer class="catalog-footer">
+                <span>KINOARCHIV <span class="footer-dot">·</span> FILMOVÁ KOLEKCE</span>
+                <span>{{ filmy|length }} {% if filmy|length == 1 %}záznam{% elif filmy|length >= 2 and filmy|length <= 4 %}záznamy{% else %}záznamů{% endif %}</span>
+            </footer>
+        </section>
+    </main>
 </body>
 </html>
